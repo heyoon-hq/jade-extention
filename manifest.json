@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "eHR 근무 달력 표시",
+  "version": "1.0",
+  "description": "workList 근무 데이터를 달력에 표시합니다",
+  "permissions": [],
+  "content_scripts": [
+    {
+      "matches": ["https://suprema.jadehr.co.kr/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}
