@@ -42,12 +42,18 @@
         planTime = clone.textContent.trim().replace(/\s+/g, ' ');
       }
 
+      // 실제 출근시각 — 달력 셀 .work-time-plan 시작(오늘: "09:15 ~ 22:00"의 09:15).
+      // 카드엔 없고 셀에만 있어 여기서 함께 읽는다. 오늘만 computeProjection이 사용한다.
+      const planCell = workDocument.querySelector(`.e-calenda-card[value="${ymd}"] .work-time-plan`);
+      const actualStartMatch = planCell?.textContent.match(/(\d{1,2}:\d{2})/);
+
       rawCards.push({
         ymd,
         // .no-work-time.hiddenZone 이 "없으면" 쉬는 날 (숨김 해제 = 표시 중)
         isRestDay: !card.querySelector('.no-work-time.hiddenZone'),
         workTime: card.querySelector('.work-time')?.textContent.trim() || '',
         planTime,
+        actualStartHm: actualStartMatch ? actualStartMatch[1] : '',
         details: [...card.querySelectorAll('.m-work-detail')].map(detailList => ({
           dt: detailList.querySelector('dt')?.textContent.trim() || '',
           dd: detailList.querySelector('dd')?.textContent || '',

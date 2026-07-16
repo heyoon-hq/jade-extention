@@ -102,7 +102,21 @@
       if (spanMinutes > 0 && workMinutes > 0 && spanMinutes >= workMinutes) breakMinutes = spanMinutes - workMinutes;
     }
 
-    return { isRestDay: !!rawCard.isRestDay, workTime, duration, planShort, planSpanMinutes, baseMinutes, breakMinutes };
+    // 오늘의 실제 출근시각(달력 셀 .work-time-plan 시작). 없으면 '' — scrape.js가 채운다.
+    const actualStartHm = rawCard.actualStartHm || '';
+
+    return { isRestDay: !!rawCard.isRestDay, workTime, duration, planShort, planSpanMinutes, baseMinutes, breakMinutes, actualStartHm };
+  }
+
+  // 오늘 계획의 실효 재실시간(분): 실제 출근시각이 있으면 그 시각부터, 없으면 계획 시작부터
+  // 계획 종료까지. 종료는 항상 카드 계획 기준(실제 퇴근시각이 아님).
+  // planShort: "09:00~22:00", actualStartHm: "09:15" | '' | null
+  function effectivePlanSpanMinutes(planShort, actualStartHm) {
+    const match = String(planShort || '').match(/(\d{1,2}:\d{2})~(\d{1,2}:\d{2})/);
+    if (!match) return 0;
+    const planStart = match[1], planEnd = match[2];
+    const start = /^\d{1,2}:\d{2}$/.test(String(actualStartHm)) ? actualStartHm : planStart;
+    return minutesBetween(start, planEnd);
   }
 
   function buildWorkMap(rawCards) {
@@ -138,7 +152,12 @@
       if (ymd < today) return;
       const dayInfo = workMap[ymd];
       if (dayInfo.isRestDay || !dayInfo.planSpanMinutes) return; // 휴무일은 실적 있어도 무조건 제외
-      const planWorkMinutes = dayInfo.planSpanMinutes - estimateBreakMinutes(dayInfo.planSpanMinutes, isFriday(ymd));
+      // 오늘 + 실제 출근시각이 있으면 그 시각부터 계획 종료까지로 센다 (늦게 온 만큼 반영).
+      // 출근 전이거나 다른 날이면 계획 전체(planSpanMinutes)를 그대로 쓴다.
+      const spanMinutes = ymd === today && dayInfo.actualStartHm
+        ? effectivePlanSpanMinutes(dayInfo.planShort, dayInfo.actualStartHm)
+        : dayInfo.planSpanMinutes;
+      const planWorkMinutes = spanMinutes - estimateBreakMinutes(spanMinutes, isFriday(ymd));
 
       // 미래 연차일: 크레딧(기본)이 있고 실근무 기록이 없는 날.
       // 크레딧은 eHR이 공식 실근로에 선반영하므로 계획 쪽에서 빼야 이중계산이 안 됨.
@@ -189,7 +208,7 @@
 
   return {
     hourMinuteToMinutes, minutesBetween, durationToMinutes, minutesToText, isFriday,
-    estimateBreakMinutes, parseSummaryText, parseCard, buildWorkMap,
+    estimateBreakMinutes, effectivePlanSpanMinutes, parseSummaryText, parseCard, buildWorkMap,
     isMonthConsistent, computeProjection, judgeZone, buildBadgeModel,
   };
 });

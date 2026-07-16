@@ -109,7 +109,9 @@ test('isMonthConsistent: 카드가 섞인 달이면 렌더를 막는다', () => 
 
 // ── 핵심: 예상 합계 계산 (요구사항.md 본문) ────
 test('computeProjection: 2026-07 실측 데이터로 실적 80시간 2분 + 계획 98시간 = 예상 178시간 2분', () => {
-  // 2026-07-16 라이브 위젯 렌더값과 1분 단위로 일치해야 함
+  // fixture 카드엔 실제 출근시각(actualStartHm)이 없으므로 오늘도 계획 전체를 쓴다.
+  // → 출근시각 반영 전의 카드 기준 baseline. 오늘 실출근 반영은 아래 effectivePlanSpanMinutes /
+  //   'computeProjection: 오늘은 실제 출근시각 기준' 테스트에서 별도로 검증한다.
   const summary = C.parseSummaryText(fixture.realWorkTime);
   const workMap = C.buildWorkMap(fixture.cards);
   const state = C.computeProjection(summary, workMap, fixture.today);
@@ -158,9 +160,9 @@ test('computeProjection: 요구사항 3줄 — 과거 실적(휴일근무 제외
   assert.equal(state.planMinutes, futurePlanFromCards, '계획은 오늘·미래 계획시간(휴게 차감)과 일치');
   assert.equal(state.planMinutes, 5880, '계획 98시간');
 
-  // ③ 합계 = 위젯(다이얼로그)에 표시되는 값. 2026-07-16 라이브 렌더값과 1분 단위로 일치.
+  // ③ 합계 = 실적 + 계획. (fixture는 출근시각 정보가 없는 카드 기준이므로 오늘 계획 전체 반영)
   assert.equal(state.totalMinutes, state.actualMinutes + state.planMinutes, '예상 = 실적 + 계획');
-  assert.equal(state.totalMinutes, 10682, '예상 178시간 2분 (위젯 실측값)');
+  assert.equal(state.totalMinutes, 10682, '예상 178시간 2분 (카드 기준 baseline)');
   assert.equal(C.judgeZone(state.totalMinutes, summary), 'full', '소정 177시간 이상 → 완전 충족');
 });
 
@@ -277,6 +279,60 @@ test('computeProjection: 지난 달을 보면 past 모드이고 계획 합산이
   assert.equal(state.totalMinutes, 9000);
 });
 
+// ── 오늘 실제 출근시각 반영 (사용자 결정 2026-07-16) ──
+// 오늘은 계획 시작이 아니라 "실제 출근시각 ~ 계획 종료"로 계산한다.
+// 늦게 온 만큼 예상이 줄고, 계획대로 종료시각까지 채운다고 가정한다.
+test('effectivePlanSpanMinutes: 실제 출근시각이 있으면 그 시각부터 계획 종료까지 센다', () => {
+  // 계획 09:00~22:00인데 09:15에 출근 → 09:15~22:00 = 765분 (계획 전체 780분이 아님)
+  assert.equal(C.effectivePlanSpanMinutes('09:00~22:00', '09:15'), 765);
+});
+
+test('effectivePlanSpanMinutes: 실제 출근시각이 없으면(출근 전) 계획 시작부터 센다', () => {
+  assert.equal(C.effectivePlanSpanMinutes('09:00~22:00', ''), 780);
+  assert.equal(C.effectivePlanSpanMinutes('09:00~22:00', null), 780);
+});
+
+test('effectivePlanSpanMinutes: 종료는 카드 계획 기준 — 일찍 퇴근해도 계획 종료까지 본다', () => {
+  // 상태③(퇴근 후): 계획 09:00~20:00, 실제 출근 09:15, 17:24 퇴근 → 09:15~20:00
+  // 실제 퇴근(17:24)이 아니라 계획 종료(20:00)까지가 예상이다 (사용자 결정)
+  assert.equal(C.effectivePlanSpanMinutes('09:00~20:00', '09:15'), 645);
+});
+
+test('effectivePlanSpanMinutes: 계획 형식이 깨지면 0', () => {
+  assert.equal(C.effectivePlanSpanMinutes('', '09:15'), 0);
+});
+
+test('computeProjection: 오늘은 실제 출근시각 기준으로 계획을 계산한다 (늦게 온 만큼 반영)', () => {
+  // 09:15~22:00 = 765분, 휴게 90 → 675 = 11시간 15분 (계획 780→690이 아님)
+  const summary = { officialMinutes: 4802, sojungMinutes: 10620, minimumMinutes: 10140 };
+  const workMap = {
+    20260716: { isRestDay: false, planShort: '09:00~22:00', planSpanMinutes: 780, baseMinutes: 0, duration: '', breakMinutes: 0, actualStartHm: '09:15' },
+  };
+  const state = C.computeProjection(summary, workMap, '20260716');
+  assert.equal(state.planMinutes, 675, '오늘 = 실제 출근 09:15 기준 11시간 15분');
+});
+
+test('computeProjection: 오늘 출근 전(실제 출근시각 없음)이면 계획 전체를 쓴다', () => {
+  const summary = { officialMinutes: 4802, sojungMinutes: 10620, minimumMinutes: 10140 };
+  const workMap = {
+    20260716: { isRestDay: false, planShort: '09:00~22:00', planSpanMinutes: 780, baseMinutes: 0, duration: '', breakMinutes: 0, actualStartHm: '' },
+  };
+  const state = C.computeProjection(summary, workMap, '20260716');
+  assert.equal(state.planMinutes, 690, '출근 전 → 계획 780분 − 휴게 90 = 690');
+});
+
+test('computeProjection: 오늘 퇴근 후에도 실제 출근시각 기준 계획을 쓰고 실적은 이중계산을 차감한다', () => {
+  // 상태③: 계획 09:00~20:00, 실제 출근 09:15, 실근무 7:39(459분)이 #realWorkTime에 포함됨
+  const summary = { officialMinutes: 4802 + 459, sojungMinutes: 10620, minimumMinutes: 10140 };
+  const workMap = {
+    20260716: { isRestDay: false, planShort: '09:00~20:00', planSpanMinutes: 660, baseMinutes: 0, duration: '7시간 39분', breakMinutes: 0, actualStartHm: '09:15' },
+  };
+  const state = C.computeProjection(summary, workMap, '20260716');
+  // 09:15~20:00 = 645분, 휴게 60 → 585 = 9시간 45분
+  assert.equal(state.planMinutes, 585, '오늘 계획 = 실제 출근 09:15 ~ 계획 20:00');
+  assert.equal(state.actualMinutes, 4802, '오늘 실근무 459분은 실적에서 차감(이중계산 방지)');
+});
+
 // ── 판정 (이상 기준) ──────────────────────────
 test('judgeZone: 최소 미만은 미달', () => {
   assert.equal(C.judgeZone(10139, { sojungMinutes: 10620, minimumMinutes: 10140 }), 'under');
@@ -317,11 +373,12 @@ test('[BUG] 휴일근무일은 "휴무" 뱃지에 실근무 시간도 함께 보
   assert.equal(m.workText, '4시간 18분', '휴무일이어도 실근무 기록은 표시');
 });
 
-test('[BUG] 오늘 뱃지는 실제 출근시각이 아니라 카드 계획시간을 기준으로 계산해야 한다', () => {
-  // 실측: 7/16 셀 텍스트가 "09:15 ~ 22:00"(실제 출근시각)이라 뱃지는 예상 11시간 15분,
-  // 위젯은 카드 plan-time "09:00~22:00" 기준 11시간 30분 → 같은 날 두 숫자가 15분 불일치.
-  // 출근 전엔 계획, 출근 후엔 출근시각으로 슬그머니 바뀌는 것도 문제.
+test('buildBadgeModel: 오늘 뱃지는 실제 출근시각 ~ 계획 기준으로 계산한다', () => {
+  // 셀 "09:15 ~ 22:00"(실제 출근 ~ 계획)이면 실제 출근 09:15부터 센다.
+  // 위젯도 오늘은 실제 출근시각을 쓰므로(computeProjection) 뱃지와 일치한다.
+  // (2026-07-16 사용자 결정: 오늘은 실제 출근시각 기준. 예전엔 이 불일치를 버그로 봤으나 반대로 해소함)
   const info = { isRestDay: false, duration: '', planShort: '09:00~22:00', planSpanMinutes: 780 };
-  const m = C.buildBadgeModel(info, '20260716', '목 16 09:15 ~ 22:00');
-  assert.equal(m.spanMinutes, 780, '카드 plan-time(09:00~22:00) 기준이어야 위젯과 일치');
+  const badge = C.buildBadgeModel(info, '20260716', '목 16 09:15 ~ 22:00');
+  assert.equal(badge.spanMinutes, 765, '실제 출근 09:15 ~ 계획 22:00 = 765분');
+  assert.equal(badge.workMinutes, 675, '765 − 휴게 90 = 675 = 11시간 15분');
 });
