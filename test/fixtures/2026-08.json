@@ -1,0 +1,505 @@
+{
+  "_note": "2026-08 (미래 달) 실측 덤프. 연차 3일(8/3 8h, 8/4 8h, 8/5 4h)이 걸려 있어 크레딧 이중계산 회귀 테스트용. 위젯 렌더값: 실적 20시간 / 계획 152시간 / 예상 172시간 / 최소 충족 / 소정 대비 5시간 부족",
+  "capturedAt": "2026-07-16",
+  "today": "20260716",
+  "realWorkTime": "20시간 /177시간(169시간)",
+  "timeSum": "176시간",
+  "cards": [
+    {
+      "ymd": "20260801",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260802",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260803",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "8시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260804",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "8시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260805",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "4시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260806",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260807",
+      "workTime": "",
+      "planTime": "07:30 ~ 12:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260808",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260809",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260810",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260811",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260812",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260813",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260814",
+      "workTime": "",
+      "planTime": "07:30 ~ 12:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260815",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260816",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260817",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260818",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260819",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260820",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260821",
+      "workTime": "",
+      "planTime": "07:30 ~ 12:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260822",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260823",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260824",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260825",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260826",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260827",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260828",
+      "workTime": "",
+      "planTime": "07:30 ~ 12:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260829",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260830",
+      "workTime": "",
+      "planTime": "",
+      "isRestDay": true,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    },
+    {
+      "ymd": "20260831",
+      "workTime": "",
+      "planTime": "09:00 ~ 20:00 (계획시간)",
+      "isRestDay": false,
+      "details": [
+        {
+          "dt": "기본",
+          "dd": "0시간"
+        },
+        {
+          "dt": "연장",
+          "dd": "0시간"
+        }
+      ]
+    }
+  ]
+}
