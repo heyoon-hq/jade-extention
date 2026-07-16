@@ -111,9 +111,23 @@
       letter-spacing: -.01em;
     }
     .ehr-minwork-delta {
-      margin-top: 4px;
+      margin-top: 6px;
       font-size: 12px;
       font-weight: 500;
+      color: #78787A;                          /* ink-500 */
+    }
+    /* 상태(돈 기준=최소)·행동(하루 목표) 2줄 블록 */
+    .ehr-minwork-status {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+    .ehr-minwork-action {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 600;
       color: #78787A;                          /* ink-500 */
     }
     .ehr-minwork-empty { padding: 28px 0 26px; text-align: center; }

@@ -3,7 +3,7 @@
 (function (Ehr) {
   'use strict';
 
-  const { minutesToText, isMonthConsistent, computeProjection, judgeZone } = Ehr.calc;
+  const { minutesToText, isMonthConsistent, computeProjection, judgeZone, minworkGuidance } = Ehr.calc;
   const { parseSummary } = Ehr.scrape;
 
   // ── 월간 최소근로 충족 위젯 (minwork-graph) ────
@@ -193,19 +193,39 @@
     const zone = judgeZone(projection.totalMinutes, summary);
     const { foreground, background, borderColor, label } = MINWORK_ZONE[zone];
 
-    // 토글 버튼 필 + 패널 헤더 필 (라벨만) + 부제(소정 대비 증감)
+    // 토글 버튼 필 + 패널 헤더 필 (라벨만)
     updateMinworkButton(workDocument, zone);
-    const diffMinutes = projection.totalMinutes - summary.sojungMinutes;
-    const deltaText = diffMinutes >= 0
-      ? `소정 대비 +${minutesToText(diffMinutes)} 초과`
-      : `소정 대비 ${minutesToText(-diffMinutes)} 부족`;
     const pill = widget.querySelector('.ehr-minwork-pill');
     pill.style.color = foreground;
     pill.style.background = background;
     pill.style.borderColor = borderColor;
     widget.querySelector('.ehr-minwork-pill-dot').style.background = foreground;
     widget.querySelector('.ehr-minwork-pill-text').textContent = label;
-    widget.querySelector('.ehr-minwork-delta').textContent = deltaText;
+
+    // 상태·행동 2줄 (요구사항 "충족/부족/뭘 해야 하나"):
+    //   1줄 = 돈 받는 기준(최소) 충족 여부, 2줄 = 남은 계획일에 하루 몇 분 더 하면 되는지
+    const guide = minworkGuidance(projection, summary, projection.remainingPlanDays);
+    const minOk = guide.minimumDeltaMinutes >= 0;         // 최소(돈 기준) 충족?
+    const sojungGap = -guide.sojungDeltaMinutes;          // >0 이면 소정 부족
+    let statusText, actionText;
+    if (!minOk) {
+      statusText = `⚠ 최소 ${minutesToText(summary.minimumMinutes)} 미달 · ${minutesToText(-guide.minimumDeltaMinutes)} 부족`;
+      actionText = guide.perDayToMinimumMinutes > 0
+        ? `남은 계획일 ${guide.remainingPlanDays}일 · 하루 ${minutesToText(guide.perDayToMinimumMinutes)} 더 해야 최소 도달`
+        : `남은 계획일이 없어요 · 계획을 추가하세요`;
+    } else if (sojungGap > 0) {
+      statusText = `✓ 최소 ${minutesToText(summary.minimumMinutes)} 충족 (+${minutesToText(guide.minimumDeltaMinutes)} 여유)`;
+      actionText = guide.perDayToSojungMinutes > 0
+        ? `소정까지 ${minutesToText(sojungGap)} · 남은 계획일 ${guide.remainingPlanDays}일, 하루 ${minutesToText(guide.perDayToSojungMinutes)} 더`
+        : `소정까지 ${minutesToText(sojungGap)}`;
+    } else {
+      statusText = `✓ 소정 ${minutesToText(summary.sojungMinutes)} 달성 · 최소 대비 +${minutesToText(guide.minimumDeltaMinutes)} 여유`;
+      actionText = guide.sojungDeltaMinutes > 0 ? `소정 +${minutesToText(guide.sojungDeltaMinutes)} 초과` : '';
+    }
+    const statusColor = minOk ? '#1F8A5B' : '#A12944'; // 최소 충족=초록, 미달=빨강
+    widget.querySelector('.ehr-minwork-delta').innerHTML =
+      `<span class="ehr-minwork-status" style="color:${statusColor}">${statusText}</span>` +
+      (actionText ? `<span class="ehr-minwork-action">${actionText}</span>` : '');
 
     // 스탯 칩: 실적 + 계획 = 예상
     widget.querySelector('.ehr-minwork-val-actual').textContent = minutesToText(projection.actualMinutes);

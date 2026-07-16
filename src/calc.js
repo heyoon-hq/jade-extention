@@ -148,6 +148,7 @@
 
     let planMinutes = 0;        // 오늘~월말 계획 기반 예상 근로
     let todayActualMinutes = 0; // 오늘 진행분 — 계획이 합산에 포함될 때만 차감 (이중계산 방지)
+    let remainingPlanDays = 0;  // 오늘~미래의 "일반 근무일" 수 (하루 목표 분모 — 연차·휴무 제외)
     dateList.forEach(ymd => {
       if (ymd < today) return;
       const dayInfo = workMap[ymd];
@@ -166,14 +167,32 @@
       const isLeaveDay = dayInfo.baseMinutes > 0 && !dayInfo.duration;
       if (isLeaveDay) {
         planMinutes += dayInfo.baseMinutes >= 480 ? 0 : Math.max(0, planWorkMinutes - dayInfo.baseMinutes);
-        return;
+        return; // 연차일은 하루 목표 분모에서 제외
       }
       planMinutes += planWorkMinutes;
+      remainingPlanDays++; // 일반 근무일 = 시간을 더 채울 수 있는 날
       if (ymd === today && dayInfo.duration) todayActualMinutes = durationToMinutes(dayInfo.duration);
     });
 
     const actualMinutes = Math.max(0, summary.officialMinutes - todayActualMinutes);
-    return { mode, planMinutes, actualMinutes, totalMinutes: actualMinutes + planMinutes };
+    return { mode, planMinutes, actualMinutes, totalMinutes: actualMinutes + planMinutes, remainingPlanDays };
+  }
+
+  // 행동 가이드 (요구사항 "부족하면 뭘 해야 하나"):
+  // 최소·소정 대비 증감과, 남은 계획일에 하루 몇 분 더 하면 도달하는지.
+  // perDay는 부족분 > 0 이고 남은 계획일 > 0 일 때만 산출(올림), 아니면 0.
+  function minworkGuidance(projection, summary, remainingPlanDays) {
+    const total = projection.totalMinutes;
+    const perDay = gapMinutes =>
+      (gapMinutes > 0 && remainingPlanDays > 0) ? Math.ceil(gapMinutes / remainingPlanDays) : 0;
+    return {
+      zone: judgeZone(total, summary),
+      minimumDeltaMinutes: total - summary.minimumMinutes, // +여유 / −부족
+      sojungDeltaMinutes: total - summary.sojungMinutes,
+      perDayToMinimumMinutes: perDay(summary.minimumMinutes - total),
+      perDayToSojungMinutes: perDay(summary.sojungMinutes - total),
+      remainingPlanDays,
+    };
   }
 
   // 판정 (이상 기준): <최소=미달, ≥최소=최소 충족, ≥소정=완전 충족
@@ -209,6 +228,6 @@
   return {
     hourMinuteToMinutes, minutesBetween, durationToMinutes, minutesToText, isFriday,
     estimateBreakMinutes, effectivePlanSpanMinutes, parseSummaryText, parseCard, buildWorkMap,
-    isMonthConsistent, computeProjection, judgeZone, buildBadgeModel,
+    isMonthConsistent, computeProjection, judgeZone, minworkGuidance, buildBadgeModel,
   };
 });

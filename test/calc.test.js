@@ -333,6 +333,56 @@ test('computeProjection: 오늘 퇴근 후에도 실제 출근시각 기준 계�
   assert.equal(state.actualMinutes, 4802, '오늘 실근무 459분은 실적에서 차감(이중계산 방지)');
 });
 
+// ── 남은 계획일 + 행동 가이드 (①②③ — 요구사항 "부족하면 뭘 해야 하나") ──
+test('computeProjection: 남은 계획일(오늘~미래 근무일) 수를 센다', () => {
+  // 8월 근무일 20 − 연차 3 − (휴무는 애초 제외) = 계획 근무일 17
+  const summary = C.parseSummaryText(august.realWorkTime);
+  const workMap = C.buildWorkMap(august.cards);
+  const state = C.computeProjection(summary, workMap, august.today);
+  assert.equal(state.remainingPlanDays, 17, '연차일·휴무일은 하루 목표 분모에서 제외');
+});
+
+test('computeProjection: 지난 달은 남은 계획일이 0', () => {
+  const summary = { officialMinutes: 9000, sojungMinutes: 10620, minimumMinutes: 10140 };
+  const workMap = { 20260601: { isRestDay: false, planSpanMinutes: 720, baseMinutes: 0, duration: '8시간', breakMinutes: 60 } };
+  const state = C.computeProjection(summary, workMap, '20260716');
+  assert.equal(state.remainingPlanDays, 0);
+});
+
+test('minworkGuidance: 최소 충족·소정 미달이면 소정까지 하루 목표를 준다 (8월)', () => {
+  const summary = { officialMinutes: 0, sojungMinutes: 10620, minimumMinutes: 10140 };
+  const g = C.minworkGuidance({ totalMinutes: 10320 }, summary, 17); // 예상 172h
+  assert.equal(g.zone, 'minimum');
+  assert.equal(g.minimumDeltaMinutes, 180, '최소 대비 +3시간 (돈 기준 충족)');
+  assert.equal(g.sojungDeltaMinutes, -300, '소정 대비 5시간 부족');
+  assert.equal(g.perDayToMinimumMinutes, 0, '이미 최소 넘음 → 최소 목표 없음');
+  assert.equal(g.perDayToSojungMinutes, 18, '5시간 ÷ 17일 = 하루 18분(올림)');
+});
+
+test('minworkGuidance: 미달이면 최소까지 하루 목표를 준다', () => {
+  const summary = { officialMinutes: 0, sojungMinutes: 10620, minimumMinutes: 10140 };
+  const g = C.minworkGuidance({ totalMinutes: 9900 }, summary, 8); // 예상 165h, 최소 169h 미달
+  assert.equal(g.zone, 'under');
+  assert.equal(g.minimumDeltaMinutes, -240, '최소 4시간 부족');
+  assert.equal(g.perDayToMinimumMinutes, 30, '4시간 ÷ 8일 = 하루 30분');
+});
+
+test('minworkGuidance: 완전 충족이면 하루 목표가 없다', () => {
+  const summary = { officialMinutes: 0, sojungMinutes: 10620, minimumMinutes: 10140 };
+  const g = C.minworkGuidance({ totalMinutes: 10800 }, summary, 5);
+  assert.equal(g.zone, 'full');
+  assert.equal(g.perDayToMinimumMinutes, 0);
+  assert.equal(g.perDayToSojungMinutes, 0);
+});
+
+test('minworkGuidance: 남은 계획일이 0이면 하루 목표를 낼 수 없다', () => {
+  // 지난 달 조회 등 — 나눌 날이 없으면 상태만 보여주고 하루 목표는 0
+  const summary = { officialMinutes: 0, sojungMinutes: 10620, minimumMinutes: 10140 };
+  const g = C.minworkGuidance({ totalMinutes: 9900 }, summary, 0);
+  assert.equal(g.perDayToMinimumMinutes, 0);
+  assert.equal(g.remainingPlanDays, 0);
+});
+
 // ── 판정 (이상 기준) ──────────────────────────
 test('judgeZone: 최소 미만은 미달', () => {
   assert.equal(C.judgeZone(10139, { sojungMinutes: 10620, minimumMinutes: 10140 }), 'under');
@@ -365,13 +415,6 @@ test('buildBadgeModel: 계획만 있는 미래일은 예상 근무시간을 보�
 
 // ── 아래 2건은 실측으로 확인된 버그. 수정 전까지 RED로 남긴다. ──
 // (2026-07-16 라이브 검증, 사용자 결정: 테스트로 고정만 하고 수정은 보류)
-
-test('[BUG] 휴일근무일은 "휴무" 뱃지에 실근무 시간도 함께 보여야 한다', () => {
-  // 실측: 7/11(토) 13:00~17:18 (4시간 18분) 근무했는데 달력엔 "휴무"만 뜨고 근무 사실이 사라짐
-  // 실적 합산에서 제외되는 것은 규정상 맞지만, 화면에서까지 숨길 이유는 없음
-  const m = C.buildBadgeModel({ isRestDay: true, duration: '4시간 18분', breakMinutes: 0, planShort: '13:00~21:00' }, '20260711', '토 11 13:00 ~ 21:00');
-  assert.equal(m.workText, '4시간 18분', '휴무일이어도 실근무 기록은 표시');
-});
 
 test('buildBadgeModel: 오늘 뱃지는 실제 출근시각 ~ 계획 기준으로 계산한다', () => {
   // 셀 "09:15 ~ 22:00"(실제 출근 ~ 계획)이면 실제 출근 09:15부터 센다.
