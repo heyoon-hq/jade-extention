@@ -120,6 +120,50 @@ test('computeProjection: 2026-07 실측 데이터로 실적 80시간 2분 + 계�
   assert.equal(state.mode, 'current');
 });
 
+test('computeProjection: 요구사항 3줄 — 과거 실적(휴일근무 제외) + 오늘·미래 계획 = 근무계획 다이얼로그 값', () => {
+  // 요구사항.md 본문을 한 케이스로 검증한다.
+  //   ① 과거일자는 실근무 시간으로 계산 (대신 휴일 근무 시간은 제외)
+  //   ② 오늘과 미래는 계획 시간으로 계산
+  //   ③ 이 둘을 합쳐 최소 근로시간 충족 여부를 판단 (= 위젯에 표시되는 값)
+  const summary = C.parseSummaryText(fixture.realWorkTime);
+  const workMap = C.buildWorkMap(fixture.cards);
+  const state = C.computeProjection(summary, workMap, fixture.today);
+
+  // ① 과거 실적: 오늘(7/16) 이전 비휴무일의 '기본' 합과 일치해야 한다.
+  //    7/11(토)은 휴일근무 4시간 18분이 있지만 실적에서 제외되므로, 이 합에 들어가지 않는다.
+  let pastActualFromCards = 0;
+  let holidayWorkMinutes = 0;
+  Object.keys(workMap).forEach(ymd => {
+    if (ymd >= fixture.today) return; // 과거만
+    const day = workMap[ymd];
+    if (day.isRestDay) {
+      // 휴일근무일: 실근무가 있어도 실적에 넣지 않는다 (요구사항 ①의 "휴일 근무 제외")
+      if (day.duration) holidayWorkMinutes += C.durationToMinutes(day.duration);
+      return;
+    }
+    pastActualFromCards += day.baseMinutes;
+  });
+  assert.equal(holidayWorkMinutes, 258, '7/11 휴일근무 4시간 18분이 fixture에 실재한다');
+  assert.equal(pastActualFromCards, 4802, '과거 비휴무일 기본 합 = 80시간 2분 (7/11 258분은 빠짐)');
+  assert.equal(state.actualMinutes, pastActualFromCards, '실적은 과거 실근무(휴일근무 제외)와 일치');
+
+  // ② 오늘·미래 계획: 오늘(7/16) 이후 비휴무일 계획(휴게 차감)의 합.
+  let futurePlanFromCards = 0;
+  Object.keys(workMap).forEach(ymd => {
+    if (ymd < fixture.today) return; // 오늘·미래만
+    const day = workMap[ymd];
+    if (day.isRestDay || !day.planSpanMinutes) return;
+    futurePlanFromCards += day.planSpanMinutes - C.estimateBreakMinutes(day.planSpanMinutes, C.isFriday(ymd));
+  });
+  assert.equal(state.planMinutes, futurePlanFromCards, '계획은 오늘·미래 계획시간(휴게 차감)과 일치');
+  assert.equal(state.planMinutes, 5880, '계획 98시간');
+
+  // ③ 합계 = 위젯(다이얼로그)에 표시되는 값. 2026-07-16 라이브 렌더값과 1분 단위로 일치.
+  assert.equal(state.totalMinutes, state.actualMinutes + state.planMinutes, '예상 = 실적 + 계획');
+  assert.equal(state.totalMinutes, 10682, '예상 178시간 2분 (위젯 실측값)');
+  assert.equal(C.judgeZone(state.totalMinutes, summary), 'full', '소정 177시간 이상 → 완전 충족');
+});
+
 test('computeProjection: 오늘 이전 일자의 계획은 합산하지 않는다 (과거는 실적으로만)', () => {
   const summary = { officialMinutes: 600, sojungMinutes: 10620, minimumMinutes: 10140 };
   const workMap = {
