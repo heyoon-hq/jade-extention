@@ -111,10 +111,12 @@ manifest.json  js: [calc, theme, scrape, badges, minwork, main]  ← 순서 = �
 | `theme.js` | — (없음) | 2 |
 | `scrape.js` | `calc` | 3 |
 | `badges.js` | `calc`, `theme` | 4 |
-| `minwork.js` | `calc` | 5 |
+| `minwork.js` | `calc`, `scrape` | 5 |
 | `main.js` | `theme`, `scrape`, `badges`, `minwork` | 6 |
 
 **`minwork → theme` 없음** (v0.1 Open Question 1의 답): `renderMinworkWidget` 계열은 `THEME`을 직접 참조하지 않는다. 모든 색상이 `MINWORK_*` 모듈 상수이거나 `STYLE_CSS`가 정의한 CSS 클래스다. 이관 시 재확인하고, 참조가 없으면 구조분해를 넣지 않는다.
+
+**`minwork → scrape` 있음** (v0.3에서 구현 중 발견): `renderMinworkWidget`이 `parseSummary(doc)`를 호출한다. 원본 content.js에선 같은 파일 안이라 드러나지 않았던 의존이다. `scrape`(3번)가 `minwork`(5번)보다 먼저 로드되므로 순서상 안전하다.
 
 ### 2.3 네임스페이스 규약
 
@@ -249,7 +251,10 @@ const { THEME, BADGE_KEY } = Ehr.theme;
 
 ### 3.5 `src/minwork.js` (~230줄)
 
-`const { minToText, isMonthConsistent, computeProjection, zoneFor } = Ehr.calc;`
+```js
+const { minToText, isMonthConsistent, computeProjection, zoneFor } = Ehr.calc;
+const { parseSummary } = Ehr.scrape;  // v0.3: 구현 중 발견된 의존 (renderMinworkWidget 168행)
+```
 
 | Export | 시그니처 | 현행 위치 |
 |--------|----------|-----------|

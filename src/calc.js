@@ -1,9 +1,9 @@
-// eHR 근무시간 계산 로직 (순수함수 — DOM 의존 없음)
-// content.js에서 분리: 브라우저에서는 globalThis.EhrCalc, 테스트에서는 module.exports로 쓴다.
+// eHR 근무시간 계산 로직 (순수함수 — DOM·Date 의존 없음)
+// 브라우저에서는 globalThis.Ehr.calc, 테스트에서는 module.exports로 쓴다.
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api; // node (test)
-  root.EhrCalc = api;                                                     // content script
+  (root.Ehr = root.Ehr || {}).calc = api;                                 // content script
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 

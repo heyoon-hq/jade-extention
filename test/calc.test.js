@@ -7,7 +7,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fixture = require('./fixtures/2026-07.json');
 const august = require('./fixtures/2026-08.json');
-const C = require('../lib/calc.js');
+const C = require('../src/calc.js');
 
 // ── 시간 파싱 유틸 ────────────────────────────
 test('durationToMin: "10시간 23분" 같은 eHR 표기를 분으로 바꾼다', () => {
