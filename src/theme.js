@@ -20,11 +20,11 @@
     breakText: '#9590AA', // 휴게 (--muted, workframe .cell-rest)
 
     // 계획시간(HH:mm~HH:mm) 색상 — workframe .cell-plan 그대로 (실근무 기준)
-    plan0:  '#9590AA', // 근무 0h        (--muted)
-    plan4:  '#E8A93A', // 근무 ~4h
-    plan8:  '#5898C8', // 근무 4~8h
-    plan12: '#4DB898', // 근무 8~12h
-    planOv: '#E8706D', // 근무 12h 초과
+    planZero:    '#9590AA', // 근무 0h        (--muted)
+    planUpTo4h:  '#E8A93A', // 근무 ~4h
+    planUpTo8h:  '#5898C8', // 근무 4~8h
+    planUpTo12h: '#4DB898', // 근무 8~12h
+    planOver12h: '#E8706D', // 근무 12h 초과
   };
 
   // ── 스타일 (근무계획 iframe 문서에 주입) ───────
@@ -254,12 +254,12 @@
     .ehr-minwork-leg-sw { width: 12px; height: 12px; border-radius: 3px; }
   `;
 
-  function injectStyle(doc) {
-    if (doc.getElementById(STYLE_ID)) return;
-    const style = doc.createElement('style');
+  function injectStyle(workDocument) {
+    if (workDocument.getElementById(STYLE_ID)) return;
+    const style = workDocument.createElement('style');
     style.id = STYLE_ID;
     style.textContent = STYLE_CSS;
-    (doc.head || doc.documentElement).appendChild(style);
+    (workDocument.head || workDocument.documentElement).appendChild(style);
   }
 
   Ehr.theme = { THEME, STYLE_CSS, STYLE_ID, BADGE_KEY, injectStyle };

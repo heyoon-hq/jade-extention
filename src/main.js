@@ -19,13 +19,13 @@
   // 월 이동 시 달력 셀이 통째로 교체되므로 뱃지도 함께 사라지고,
   // 다음 tick에서 새 workList 데이터 기준으로 다시 주입된다.
   function run() {
-    const doc = findWorkDoc();
-    if (!doc) return; // 근무계획 화면이 안 열려 있음
+    const workDocument = findWorkDoc();
+    if (!workDocument) return; // 근무계획 화면이 안 열려 있음
 
-    injectStyle(doc);
-    const workMap = getWorkData(doc);
-    if (workMap) injectBadges(doc, workMap);
-    renderMinworkWidget(doc, workMap); // workMap null = 데이터 없는 달 → 빈 상태 표시
+    injectStyle(workDocument);
+    const workMap = getWorkData(workDocument);
+    if (workMap) injectBadges(workDocument, workMap);
+    renderMinworkWidget(workDocument, workMap); // workMap null = 데이터 없는 달 → 빈 상태 표시
   }
 
   // ── 세션 유지 (keep-alive) ────────────────────
