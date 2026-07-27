@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "suggestions": [
+    {
+      "id": "btw-001",
+      "timestamp": "2026-07-16T00:00:00Z",
+      "suggestion": "변수명도 의미있는 변수명으로 변경해줘 단축어쓰지말고",
+      "context": {
+        "file": "content.js",
+        "pdcaPhase": "design",
+        "feature": "refactor-content-js"
+      },
+      "category": "improvement",
+      "status": "pending",
+      "promotedTo": null,
+      "priority": null,
+      "notes": "구조 리팩터링(모듈 분할)과 같은 커밋에 섞으면 '전후 동작 동일' 검증이 무의미해짐 (design.md §5.2 허용 변경 4건 위반). 별도 2차 패스로 분리 권장. 대상 예: doc→workDocument, m→badge, c/d/e→?, t→getText, r→rect, b→base, fg/bg/bd→foreground/background/borderColor, pct→toPercent, ymd→dateYmd, hm→hourMinute. calc.js는 테스트 31개가 공개 API 이름에 묶여 있어 rename 시 테스트도 함께 수정 필요."
+    }
+  ],
+  "stats": {
+    "total": 1,
+    "promoted": 0,
+    "dismissed": 0,
+    "lastAnalyzed": null
+  }
+}

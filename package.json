@@ -1,0 +1,9 @@
+{
+  "name": "ehr-work-calendar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "eHR 근무 달력 표시 크롬 확장 — 계산 로직 단위테스트",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
